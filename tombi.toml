@@ -1,0 +1,15 @@
+# Formatter settings for the TOML files of this index: TOML 1.1, one space around equals signs
+# (no alignment), width 100, no space inside single-line array brackets. Key order and expanded
+# inline tables are checked by lunar-style, which reads this file and .lunar-style.toml.
+toml-version = "v1.1.0"
+
+# derived/ is written by `lunar index bless`, and `lunar index check` wants it exactly as written.
+[files]
+exclude = ["derived/**"]
+
+[format]
+rules = {
+  array-bracket-space-width = 0,
+  key-value-equals-sign-alignment = false,
+  line-width = 100,
+}

@@ -1,0 +1,5 @@
+# Keep the key order of the specification (schema, id, url, owners, releases).
+keep_order_files = [
+  "index.toml",
+  "vendors/*.toml",
+]

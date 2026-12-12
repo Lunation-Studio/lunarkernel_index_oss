@@ -1,0 +1,76 @@
+# Written by `lunar index bless`; do not edit.
+schema = 1
+id = "lunar"
+
+releases = [
+  {
+    tag = "v0.1.0",
+    commit = "8cd6529612c72bf046f2bb9bda564e7cb07d6af9",
+    kind = "features",
+    name = "LunarKernel",
+    description = "LunarKernel's own features, hooks and Rust crate",
+    license = "GPL-2.0-only",
+    namespace = "",
+    branches = [
+      "*",
+    ],
+    rust = true,
+
+    plugins = [
+      {
+        name = "force-module-load",
+        version = "1.0.0",
+        summary = "Registers the unsafe key force_module_load",
+        permission = "none",
+        keys = [
+          "unsafe.force_module_load",
+        ],
+      },
+
+      {
+        name = "lunar-rust",
+        version = "1.0.0",
+        summary = "Reports the facts and findings of the lunar crate's source checks",
+        permission = "sandbox",
+        entry = "cargo",
+        hooks = [
+          "scan",
+          "generate",
+          "inspect",
+        ],
+      },
+
+      {
+        name = "module-blocklist",
+        version = "1.0.0",
+        summary = "Computes the kernel blocklist and gives it to core/blocklist",
+        permission = "sandbox",
+        entry = "cargo",
+        hooks = [
+          "plan",
+          "configure",
+        ],
+        table = "modules",
+        keys = [
+          "modules.block",
+          "modules.block_lists",
+        ],
+        data = [
+          "blocklists",
+        ],
+      },
+
+      {
+        name = "module-swap",
+        version = "1.0.0",
+        summary = "Checks module groups and generates the kernel module swap table",
+        permission = "sandbox",
+        entry = "cargo",
+        hooks = [
+          "plan",
+          "embed",
+        ],
+      },
+    ],
+  },
+]

@@ -1,0 +1,8 @@
+schema = 1
+hosts = ["github.com"]
+reserved = [
+  {
+    prefix = "lunar",
+    url = "https://github.com/Lunation-Studio/",
+  },
+]

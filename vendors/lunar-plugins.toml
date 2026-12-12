@@ -1,0 +1,9 @@
+schema = 1
+id = "lunar-plugins"
+url = "https://github.com/Lunation-Studio/lunarkernel_plugins_oss"
+owners = ["Lunation-Studio"]
+releases = [
+  {
+    tag = "v0.1.0",
+  },
+]

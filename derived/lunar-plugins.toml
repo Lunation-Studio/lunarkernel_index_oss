@@ -1,0 +1,24 @@
+# Written by `lunar index bless`; do not edit.
+schema = 1
+id = "lunar-plugins"
+
+releases = [
+  {
+    tag = "v0.1.0",
+    commit = "ed54fce3ab19d76b703274649187533ea2f3583b",
+    kind = "plugins",
+    name = "LunarKernel plugins",
+    description = "Official lunar plugins",
+    license = "Apache-2.0",
+
+    plugins = [
+      {
+        name = "device-bench",
+        version = "1",
+        summary = "Ingest Android device measurements, compare kernel metrics, and render reports",
+        permission = "host",
+        entry = "exec",
+      },
+    ],
+  },
+]

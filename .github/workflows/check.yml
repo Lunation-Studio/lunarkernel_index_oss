@@ -1,0 +1,95 @@
+name: Check
+
+# Checks a pull request with `lunar index check` (docs/en/spec/index.md of the lunar repository):
+# the whole index, what the base commit merged, and each release the pull request adds, read from
+# its own repository. It reads git objects and TOML only; nothing of a vendor is built or run.
+#
+# The pull request can change this file too, so the workflow is not what guards the index: the
+# maintainers review every pull request before it merges, and look closely at one that changes
+# anything outside vendors/ and derived/ (this file, index.toml, README). The step "List the files
+# outside vendors/ and derived/" points such a pull request out.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # lunar is built from this commit of its public repository. Move it forward by a pull request
+  # when the index needs a newer lunar.
+  LUNAR_REPOSITORY: Lunation-Studio/lunarkernel_build_oss
+  LUNAR_COMMIT: 55d38eacb08ecc86e7cd13f45ca316dc1eead16c
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: index
+          persist-credentials: false
+
+      - name: Check out lunar
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.LUNAR_REPOSITORY }}
+          ref: ${{ env.LUNAR_COMMIT }}
+          path: lunar
+          persist-credentials: false
+
+      - name: Install Rust stable
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Build lunar
+        working-directory: lunar
+        run: cargo build --locked -p lunar-cli
+
+      # The checkout above is shallow and holds only the merge commit of the pull request. The
+      # base commit is fetched by its ID, so the check compares with exactly the commit the pull
+      # request is merged into.
+      - name: Fetch the base commit
+        working-directory: index
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin "$BASE_SHA"
+          git cat-file -e "$BASE_SHA^{commit}"
+
+      - name: List the files outside vendors/ and derived/
+        working-directory: index
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # git quotes a name with control characters, and each line starts with "- ", so no
+          # file name can start a workflow command.
+          others=$(git diff --name-only "$BASE_SHA" HEAD -- . ':!vendors/' ':!derived/' | sed 's/^/- /')
+          if [ -n "$others" ]; then
+            count=$(printf '%s\n' "$others" | wc -l)
+            echo "::warning title=Closer review::this pull request changes $count file(s) outside vendors/ and derived/"
+            {
+              echo "## Files outside vendors/ and derived/"
+              echo
+              echo "They can change what the check judges by; review them closely."
+              echo
+              printf '%s\n' "$others"
+            } >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' "$others"
+          fi
+
+      - name: Check the index
+        working-directory: index
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: ../lunar/target/debug/lunar index check --base "$BASE_SHA"
